@@ -10,6 +10,9 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# Set test environment before imports
+os.environ["ANTHROPIC_API_KEY"] = "test-key-for-testing"
+
 from app import app
 from config import Settings
 
@@ -151,8 +154,8 @@ def sample_fathom_payload_no_prefix():
     }
 
 
-@pytest.fixture
-def mock_claude(mocker):
+@pytest.fixture(autouse=True)
+def mock_claude(mocker, request):
     """
     Mock the synthesis functions that call Claude API.
     
@@ -164,8 +167,17 @@ def mock_claude(mocker):
             mock_claude.extract_interview_insights.return_value = "Custom insights"
             mock_claude.synthesize_report.return_value = "Custom report"
     """
-    mock_extract = mocker.patch('synthesis.extract_interview_insights')
-    mock_synthesize = mocker.patch('synthesis.synthesize_report')
+    # Skip mocking for specific test modules that don't need it
+    if request.module.__name__ in ['tests.test_config', 'tests.test_fathom', 'tests.test_reports']:
+        class NoMock:
+            extract_interview_insights = None
+            synthesize_report = None
+        yield NoMock()
+        return
+    
+    # Patch at the import locations in app.py
+    mock_extract = mocker.patch('app.extract_interview_insights')
+    mock_synthesize = mocker.patch('app.synthesize_report')
     
     mock_extract.return_value = """
 ## Interview Insights
@@ -223,7 +235,7 @@ Survey data shows 73% of users struggle with podcast discovery, with niche conte
         extract_interview_insights = mock_extract
         synthesize_report = mock_synthesize
     
-    return MockClaude()
+    yield MockClaude()
 
 
 @pytest.fixture
@@ -285,7 +297,7 @@ def tmp_data_dir_with_surveys(tmp_data_dir):
 
 
 @pytest.fixture
-def client(tmp_data_dir, mock_claude):
+def client(tmp_data_dir, mock_claude, monkeypatch):
     """
     FastAPI TestClient configured with temp directories and mocked Claude.
     
@@ -294,17 +306,24 @@ def client(tmp_data_dir, mock_claude):
     - Returns configured TestClient instance
     - Works with async endpoints
     """
+    # Set test API key to avoid validation errors
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-for-testing")
+    
     with TestClient(app) as test_client:
         yield test_client
 
 
-@pytest.fixture
-def mock_initiatives_config(monkeypatch):
+@pytest.fixture(autouse=True)
+def mock_initiatives_config(monkeypatch, request):
     """
     Mock the initiatives configuration for testing.
     
     Provides a test configuration with multiple initiatives.
     """
+    # Skip for modules that don't need it
+    if request.module.__name__ in ['tests.test_fathom', 'tests.test_reports']:
+        return None
+        
     test_config = {
         "initiatives": {
             "goodpods-pro": {
@@ -323,5 +342,7 @@ def mock_initiatives_config(monkeypatch):
         "default_initiative": "general"
     }
     
+    # Patch both config and app module imports
     monkeypatch.setattr("config.load_initiatives", lambda: test_config)
+    monkeypatch.setattr("app.load_initiatives", lambda: test_config)
     return test_config

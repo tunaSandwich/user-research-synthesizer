@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Set up environment variables
+        run: |
+          echo "ANTHROPIC_API_KEY=test-key-for-ci" >> $GITHUB_ENV
+      
+      - name: Run tests
+        run: pytest -v --tb=short
+      
+      - name: Run tests with coverage (optional)
+        run: |
+          pip install pytest-cov
+          pytest --cov=. --cov-report=term-missing --cov-report=html
+        continue-on-error: true

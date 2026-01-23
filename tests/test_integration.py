@@ -348,11 +348,11 @@ class TestErrorHandling:
     
     def test_handles_file_write_error(self, client, sample_fathom_payload, mock_claude, tmp_data_dir, monkeypatch):
         """Test handling when file writing fails."""
-        # Mock save_report to raise an error
+        # Mock save_report to raise an error at the app module level
         def mock_save_report(*args, **kwargs):
             raise IOError("Disk full")
         
-        monkeypatch.setattr("reports.save_report", mock_save_report)
+        monkeypatch.setattr("app.save_report", mock_save_report)
         
         response = post_webhook(client, sample_fathom_payload)
         
