@@ -5,6 +5,11 @@ import logging
 
 from fathom import Interview
 from config import settings
+from prompts import (
+    RESEARCH_ANALYST_SYSTEM,
+    EXTRACT_INTERVIEW_PROMPT,
+    SYNTHESIZE_REPORT_PROMPT,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -21,31 +26,22 @@ def extract_interview_insights(interview: Interview) -> str:
         first_interviewee = interview.interviewees[0]
         interviewee_info = first_interviewee.get("name", "Unknown")
     
-    prompt = f"""Analyze this user research interview transcript and extract key insights.
-
-Interview Title: {interview.title}
-Date: {interview.date.strftime('%Y-%m-%d')}
-Participants: {interviewee_info}
-
-TRANSCRIPT:
-{interview.transcript_text}
-
-ACTION ITEMS MENTIONED:
-{chr(10).join(interview.action_items) if interview.action_items else "None"}
-
-Please provide a structured analysis with:
-1. Context about the interviewee (role, company if mentioned, relevant background)
-2. 3-5 key insights discovered
-3. 2-3 notable direct quotes that exemplify important points
-4. Any patterns or themes that emerge
-
-Format as markdown suitable for inclusion in a research report. Be concise but comprehensive."""
+    # Format the extraction prompt with interview details
+    prompt = EXTRACT_INTERVIEW_PROMPT.format(
+        title=interview.title,
+        date=interview.date.strftime('%Y-%m-%d'),
+        interviewee_name=interviewee_info,
+        transcript=interview.transcript_text,
+        fathom_summary="",  # We'll add Fathom summary support in next iteration
+        action_items=chr(10).join(interview.action_items) if interview.action_items else "None"
+    )
 
     try:
         response = client.messages.create(
             model="claude-3-haiku-20240307",
             max_tokens=2000,
             temperature=0.3,
+            system=RESEARCH_ANALYST_SYSTEM,
             messages=[
                 {"role": "user", "content": prompt}
             ]
@@ -68,6 +64,9 @@ def synthesize_report(
     Call Claude to merge new interview into existing report.
     If no existing report, generate initial report structure.
     Returns complete updated report as markdown.
+    
+    TODO: In next iteration, refactor to use SYNTHESIZE_REPORT_PROMPT
+    for full batch synthesis rather than incremental updates.
     """
     client = Anthropic(api_key=settings.anthropic_api_key)
     
@@ -168,6 +167,7 @@ Please generate the complete report in this format."""
             model="claude-3-haiku-20240307",
             max_tokens=4000,
             temperature=0.3,
+            system=RESEARCH_ANALYST_SYSTEM,
             messages=[
                 {"role": "user", "content": prompt}
             ]
