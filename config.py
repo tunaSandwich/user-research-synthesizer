@@ -8,7 +8,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str
     fathom_webhook_secret: str = ""
     data_dir: Path = Path("data")
-    outputs_dir: Path = Path("outputs")
+    interviews_dir: Path = Path("interviews")
+    outputs_dir: Path = Path("user-research-outputs")
     
     class Config:
         env_file = ".env"

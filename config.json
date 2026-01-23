@@ -1,17 +1,6 @@
 {
-  "initiatives": {
-    "onboarding": {
-      "name": "Onboarding Experience Research",
-      "description": "Understanding new user friction points and first-time experience"
-    },
-    "checkout": {
-      "name": "Checkout Redesign",
-      "description": "Payment flow optimization and cart abandonment research"
-    },
-    "general": {
-      "name": "General Research",
-      "description": "Miscellaneous user research interviews"
-    }
-  },
-  "default_initiative": "general"
+  "initiative": {
+    "name": "User Research - V1 Goodpods Pro",
+    "description": "User interviews for Goodpods Pro v1 launch"
+  }
 }
