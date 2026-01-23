@@ -10,9 +10,9 @@ from fathom import Interview
 logger = logging.getLogger(__name__)
 
 
-def save_interview(interview: Interview, raw_payload: dict) -> Path:
+def save_interview(interview: Interview, raw_payload: dict, analysis: str) -> Path:
     """
-    Save raw interview data as JSON for future re-processing.
+    Save interview data + analysis as JSON.
     
     Filename format: {date}-{interviewee_name_slug}.json
     Example: 2024-01-15-sarah-chen.json
@@ -20,8 +20,11 @@ def save_interview(interview: Interview, raw_payload: dict) -> Path:
     Contents:
     {
         "saved_at": "ISO timestamp",
-        "interview": { serialized Interview object },
-        "raw_payload": { original Fathom webhook payload }
+        "date": "2024-01-15",
+        "interviewee": "Sarah Chen",
+        "analysis": "... extracted insights markdown ...",
+        "interview": { serialized Interview },
+        "raw_payload": { original Fathom payload }
     }
     
     Returns path to saved file.
@@ -56,12 +59,16 @@ def save_interview(interview: Interview, raw_payload: dict) -> Path:
     # Prepare data to save
     data = {
         "saved_at": datetime.now().isoformat(),
+        "date": date_str,
+        "interviewee": interviewee_name,
+        "analysis": analysis,
         "interview": {
             "id": interview.id,
             "title": interview.title,
             "date": interview.date.isoformat(),
             "video_url": interview.video_url,
             "transcript_text": interview.transcript_text,
+            "summary": interview.summary,
             "action_items": interview.action_items,
             "interviewees": interview.interviewees,
         },
