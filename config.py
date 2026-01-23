@@ -24,10 +24,16 @@ def load_initiatives() -> Dict[str, Any]:
             "default_initiative": "general"
         }
     
-    with open(config_path, 'r') as f:
-        config = json.load(f)
-    
-    return config
+    try:
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+        return config
+    except json.JSONDecodeError:
+        # Return default config if JSON is malformed
+        return {
+            "initiatives": {"general": {"name": "General Research", "description": "Miscellaneous user research interviews"}},
+            "default_initiative": "general"
+        }
 
 
 def detect_initiative(meeting_title: str, config: Dict[str, Any]) -> str:

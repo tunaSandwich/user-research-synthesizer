@@ -107,6 +107,22 @@ data/
 | POST | `/webhook/fathom` | Receive Fathom interview webhook |
 | GET | `/health` | Health check |
 
+## Testing
+
+Run tests locally:
+```bash
+pytest -v
+```
+
+Tests run automatically on GitHub Actions for:
+- Pull requests to main
+- Pushes to main branch
+
+Test coverage includes:
+- Unit tests for all modules
+- Integration tests with mocked external services
+- Full webhook → report pipeline testing
+
 ## Project structure
 
 ```
@@ -117,7 +133,16 @@ data/
 ├── reports.py       # File I/O for reports and data
 ├── config.json      # Initiative definitions
 ├── data/            # Survey CSVs, researcher notes (gitignored)
-└── outputs/         # Generated reports (gitignored)
+├── outputs/         # Generated reports (gitignored)
+├── tests/           # Test suite
+│   ├── conftest.py  # Shared fixtures
+│   ├── test_fathom.py
+│   ├── test_config.py
+│   ├── test_reports.py
+│   └── test_integration_simple.py
+└── .github/
+    └── workflows/
+        └── test.yml # CI/CD pipeline
 ```
 
 ## Deployment
