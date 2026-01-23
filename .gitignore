@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 data/
 outputs/
+interviews/
+user-research-outputs/
 .vscode/
 .idea/
 venv/ 
